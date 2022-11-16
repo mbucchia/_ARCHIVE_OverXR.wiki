@@ -7,7 +7,9 @@ Welcome to the OverXR wiki!
 ## Use OpenVR API for overlay apps
 
 We don't want to ask all overlay developers to port their app over.
+
 We don't want to create fragmentation by creating a new OpenXR extension without support for the industry. 
+
 We want to implement the minimum needed for today's overlay needs (eg: unlike `XR_EXTX_overlay` which is complex due to input routing and OpenXR extensions management).
 
 ## Minimize the amount of state in the OpenXR API layer
