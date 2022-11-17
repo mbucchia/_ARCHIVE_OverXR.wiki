@@ -19,3 +19,13 @@ Some OpenXR host apps will go in and out of VR (eg: MSFS), and we don't want to 
 ## Minimize the complexity of the code in the OpenXR API layer
 
 The OpenXR host app is likely a full-size game that does a lot of complex things. We want to minimize the impact of the overlays to maximize compatibility with all OpenXR apps. We don't do any drawing/composition in the OpenXR API layer. We passthrough the graphics resources to the overlay app and we do rendering there.
+
+# Proposed architecture
+
+Two components:
+
+- An OpenVR API replacement DLL for the overlay, which implements primarily `IVROverlay` for composing overlay graphics, but also has minimal implementation of `IVRSystem` and `IVRCompositor` to keep existing overlay applications working. Other classes (eg: `IVRChaperone`) are mocked up to do nothing and only keep binary compatibility.
+
+- An OpenXR API layer that is injected in the OpenXR "host" application. It receives connection from the overlay applications and serves the purpose of sharing resources (eg: swapchains for rendering overlays to) and state (eg: tracking data) as well as injecting the overlays as quad layers during `xrEndFrame()`.
+
+![image](https://user-images.githubusercontent.com/69611560/202461460-cce2995c-5dfb-4db8-9e90-9bda48961f6f.png)
