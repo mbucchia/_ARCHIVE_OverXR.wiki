@@ -87,3 +87,5 @@ Phase 3: Running a real overlay app
 - [#15](../issues/15): Tie loose ends in the OpenVR driver
 - [#17](../issues/17): Handle standy/reconnection to the API layer
 - [#18](../issues/18): Basic input support for interactions
+
+Milestone: Run CrewChief in OpenXR/OpenComposite application.
