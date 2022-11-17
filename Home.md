@@ -70,22 +70,24 @@ The typical flow for drawing and injecting a layer into the OpenXR app is as fol
 
 Triplets of tasks that can be lead in parallel by individual contributors.
 
+Skill tracks: (a) OpenXR, (b) OpenVR, (c) Windows IPC, (d) Direct3D (beginner-intermediate)
+
 Phase 1: Project setup
 
-- [#1](../issues/1): Basic API layer project layout
-- [#10](../issues/10): Basic OpenVR driver project layout
-- [#6](../issues/6), [#8](../issues/8): Basic IPC design
+- [#1](../issues/1): Basic API layer project layout (a)
+- [#10](../issues/10): Basic OpenVR driver project layout (b)
+- [#6](../issues/6), [#8](../issues/8): Basic IPC design (a) (b) (c) (d)
 
 Phase 2: Rendering overlays
 
-- [#2](../issues/2), [#4](../issues/4): API layer swapchain & quad layers management
-- [#12](../issues/12), [#14](../issues/14): OpenVR driver composition code
-- [#9](../issues/9): API layer IPC, [#11](../issues/11): OpvenVR driver IPC
+- [#2](../issues/2), [#4](../issues/4): API layer swapchain & quad layers management (a) (d)
+- [#12](../issues/12), [#14](../issues/14): OpenVR driver composition code (b) (d)
+- [#9](../issues/9): API layer IPC, [#11](../issues/11): OpenVR driver IPC (c)
 
 Phase 3: Running a real overlay app
 
-- [#15](../issues/15): Tie loose ends in the OpenVR driver
-- [#17](../issues/17): Handle standy/reconnection to the API layer
+- [#15](../issues/15): Tie loose ends in the OpenVR driver (b)
+- [#17](../issues/17): Handle standy/reconnection to the API layer (c)
 - [#18](../issues/18): Basic input support for interactions
 
 Milestone: Run CrewChief in OpenXR/OpenComposite application.
