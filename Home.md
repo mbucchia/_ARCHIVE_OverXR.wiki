@@ -24,8 +24,42 @@ The OpenXR host app is likely a full-size game that does a lot of complex things
 
 Two components:
 
-- An OpenVR API replacement DLL for the overlay, which implements primarily `IVROverlay` for composing overlay graphics, but also has minimal implementation of `IVRSystem` and `IVRCompositor` to keep existing overlay applications working. Other classes (eg: `IVRChaperone`) are mocked up to do nothing and only keep binary compatibility.
+- An OpenVR API replacement DLL for the overlay application, which implements primarily `IVROverlay` for composing overlay graphics, but also has minimal implementation of `IVRSystem` and `IVRCompositor` to keep existing overlay applications working. Other classes (eg: `IVRChaperone`) are mocked up to do nothing and only keep binary compatibility.
 
 - An OpenXR API layer that is injected in the OpenXR "host" application. It receives connection from the overlay applications and serves the purpose of sharing resources (eg: swapchains for rendering overlays to) and state (eg: tracking data) as well as injecting the overlays as quad layers during `xrEndFrame()`.
 
 ![image](https://user-images.githubusercontent.com/69611560/202461460-cce2995c-5dfb-4db8-9e90-9bda48961f6f.png)
+
+# Dataflow
+
+The typical flow for drawing and injecting a layer into the OpenXR app is as follows:
+
+![image](https://user-images.githubusercontent.com/69611560/202566129-b503d87b-9a8b-40d6-a8b6-9fe2f83daf39.png)
+
+- Overlay application creates an overlay instance (`IVROverlay::CreateOverlay()`). The overlay driver opens an IPC connection to the OpenXR API layer.
+
+- Overlay application sets the overlay metadata (eg: `IVROverlay::SetOverlayFlag()`, `IVROverlay::SetOverlayWidthInMeters()`) and tweaks rendering parameters (eg: `IVROverlay::SetOverlayAlpha()`). The overlay driver updates the local state.
+
+- Overlay application sets the content of the overlay (`IVROVerlay::SetOverlayTexture()`).
+
+  - The overlay driver determines whether a new swapchain is needed (eg: the resolution of the content has changed, or the color space has changed). It requests a new swapchain from the OpenXR API layer if necessary.
+
+    - The OpenXR API layer creates a new swapchain, using the same graphics API as the OpenXR host application. It retrieves the images for the swapchain and exports them as `HANDLE`, then share them via IPC.
+
+    - The overlay driver imports the swapchain images to D3D11 (native graphics API of the overlay driver).
+
+  - The overlay driver requests the index of the swapchain image to use from the OpenXR API layer via IPC.
+
+  - The overlay driver uses the local state to setup the full-screen quad shader that will be invoked next. This includes things like configuring the value to be written to the alpha channel.
+
+  - The overlay driver draws the content of the overlay into the correct swapchain image.
+
+  - The overlay driver sends an IPC message to indicate that the overlay is ready for presentation at the next opportunity. The message includes the latest metadata for the overlay (such as its position and rendering size).
+
+  - The OpenXR API layer releases the swapchain image and update its state to ensure that the overlay will be draw as a quad layer on the next `xrEndFrame()`.
+
+- The OpenXR API layer intercepts the next call from the OpenXR host application to `xrEndFrame()`.
+
+  - The layers from the host application are passed-through as-is.
+
+  - For each overlay to draw, the API layer appends a quad layer to the frame info, referencing the corresponding swapchain and including the necessary parameters (position and size). The most recently released swapchain image will be used for rendering.
