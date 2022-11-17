@@ -70,7 +70,7 @@ The typical flow for drawing and injecting a layer into the OpenXR app is as fol
 
 Triplets of tasks that can be lead in parallel by individual contributors.
 
-Skill tracks: (a) OpenXR, (b) OpenVR, (c) Windows IPC, (d) Direct3D (beginner-intermediate)
+Skill tracks: (a) OpenXR, (b) OpenVR, (c) Windows IPC, (d) Direct3D (beginner-intermediate), (e) OpenGL/Vulkan (beginner-intermediate)
 
 Phase 1: Project setup
 
@@ -91,3 +91,13 @@ Phase 3: Running a real overlay app
 - [#18](../issues/18): Basic input support for interactions
 
 Milestone: Run CrewChief in OpenXR/OpenComposite application.
+
+## Next steps
+
+- [#3](../issues/3): Direct3D 12 / OpenGL / Vulkan host apps support (d) (e)
+- [#13](../issues/13): OpenGL overlay apps (d) (e) 
+- [#16](../issues/16): TBD misc OpenVR utility APIs
+- [#20](../issues/20): Installer project 
+- [#21](../issues/3): Launcher/wrapper application
+- [#7](../issues/7): Input IPC design (a) (b) (c)
+- [#5](../issues/5), [#19](../issues/19): Controller input support for interactions (a) (b)
